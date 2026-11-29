@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Ma Dictée Parlante</title>
+<title>L'école magique</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c4261f">
-<meta name="app-version" content="2.0">
+<meta name="app-version" content="2.1">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -89,7 +89,7 @@ box-shadow:0 5px 0 var(--keyd),0 7px 8px rgba(0,0,0,.35);transition:transform .0
 <div class="toy">
   <div class="top">
     <div class="grille" aria-hidden="true"></div>
-    <div class="brand">Ma Dictée Parlante<small>Spécial CP · lettres, mots et calcul</small></div>
+    <div class="brand">L'école magique<small>Spécial CP · lettres, mots et calcul</small></div>
     <div class="pwr">
       <div><button class="k round case" data-c="case" aria-label="Majuscules ou minuscules">ABC</button><span id="caseLab">MAJUSCULES</span></div>
       <div><button class="k round on" data-c="on" aria-label="Marche"></button><span>MARCHE</span></div>
@@ -265,18 +265,35 @@ async function nextSpell(){
  await say(ask(S.words[S.i]));
 }
 /* AIDE (jeu image) : 1er appui = le mot est dit + nombre de lettres ; ensuite une lettre de plus à chaque appui */
-/* CALCUL (CP) : 5 calculs jusqu'à 10, puis 5 jusqu'à 20, additions et soustractions sans nombre négatif */
+/* CALCUL (CP) : 4 niveaux. Chaque calcul sait s'afficher, se dire et se corriger lui-même. */
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-function makeCalc(big){
- if(Math.random()<.5){let a,b;do{if(big){a=rnd(5,15);b=rnd(1,9)}else{a=rnd(1,9);b=rnd(1,9)}}while(big?(a+b<11||a+b>20):a+b>10);return{a,b,op:"+",r:a+b}}
- let a,b;if(big){a=rnd(11,20);b=rnd(1,9)}else{a=rnd(2,10);b=rnd(1,a)}return{a,b,op:"-",r:a-b};
+const CALC_LEVELS={1:"jusqu'à 10",2:"jusqu'à 20",3:"compléments à 10",4:"jusqu'à 100"};
+function op(a,b,sign){const r=sign==="+"?a+b:a-b,w=sign==="+"?"plus":"moins";
+ return{key:a+sign+b,ans:r,show:x=>`${a}${sign}${b}=${x}`,ask:`Combien font ${a} ${w} ${b} ?`,full:`${a} ${w} ${b} égale ${r}`,
+  help(){const tens=a%10===0&&b%10===0&&b>=10,n=tens?b/10:b,st=[];for(let k=1;k<=n;k++)st.push(sign==="+"?a+k*(tens?10:1):a-k*(tens?10:1));
+   const how=tens?`${sign==="+"?"avance":"recule"} de ${n} dizaine${n>1?"s":""}`:`${sign==="+"?"avance":"recule"} de ${b}`;
+   return{txt:`Pars de ${a} et ${how} : ${st.join(", ")}`,say:`Pars de ${a} et ${how}. Compte avec tes doigts : ${st.join(", ")}.`}}}}
+function comp(a,t){const r=t-a,st=[];for(let k=a+1;k<=t;k++)st.push(k);
+ return{key:"c"+a+"/"+t,ans:r,show:x=>`${a}+${x||"?"}=${t}`,ask:`Combien faut-il ajouter à ${a} pour faire ${t} ?`,full:`${a} plus ${r} égale ${t}`,
+  help(){return{txt:`De ${a} à ${t} : ${st.join(", ")}`,say:`Pars de ${a} et compte jusqu'à ${t} sur tes doigts : ${st.join(", ")}. Combien de doigts ?`}}}}
+function makeCalc(lvl){
+ const add=Math.random()<.5;let a,b;
+ if(lvl===1){if(add){do{a=rnd(1,9);b=rnd(1,9)}while(a+b>10);return op(a,b,"+")}a=rnd(2,10);b=rnd(1,a);return op(a,b,"-")}
+ if(lvl===2){if(add){do{a=rnd(5,15);b=rnd(1,9)}while(a+b<11||a+b>20);return op(a,b,"+")}a=rnd(11,20);b=rnd(1,9);return op(a,b,"-")}
+ if(lvl===3)return comp(rnd(1,9),10);
+ /* niveau 4 : dizaines rondes, ou un nombre + des unités sans retenue */
+ if(Math.random()<.4){if(add){do{a=rnd(1,8)*10;b=rnd(1,8)*10}while(a+b>100);return op(a,b,"+")}a=rnd(2,10)*10;b=rnd(1,a/10-1)*10;return op(a,b,"-")}
+ a=rnd(2,9)*10+rnd(0,8);
+ if(add){b=rnd(1,9-a%10);return op(a,b,"+")}if(a%10===0)a+=rnd(1,9);b=rnd(1,a%10);return op(a,b,"-");
 }
-const opWord=q=>q.op==="+"?"plus":"moins";
 const numsEl=()=>document.getElementById("nums");
-const calcDisp=()=>{const q=S.qs[S.i];show(`${q.a}${q.op}${q.b}=`+S.input,true)};
-function startCalc(){hush();setPic("");
- const qs=[];for(let k=0;k<10;k++){let q;do{q=makeCalc(k>=5)}while(qs.some(x=>x.a===q.a&&x.b===q.b&&x.op===q.op));qs.push(q)}
- S={mode:"calc",qs,i:0,score:0,tries:0,input:"",busy:false,help:0,helped:0};numsEl().hidden=false;nextCalc();
+const calcDisp=()=>show(S.qs[S.i].show(S.input),S.qs[S.i].key[0]!=="c");
+async function askCalcLevel(){const s=hush();setPic("");numsEl().hidden=false;S={mode:"calclevel"};show("NIVEAU ?");
+ setInfo("1 : jusqu'à 10 · 2 : jusqu'à 20 · 3 : compléments à 10 · 4 : jusqu'à 100","");
+ await say("Choisis ton niveau avec les chiffres. 1 : jusqu'à 10. 2 : jusqu'à 20. 3 : les compléments à 10. 4 : jusqu'à 100.")}
+function startCalc(lvl){hush();
+ const qs=[];for(let k=0;k<10;k++){let q,t=0;do{q=makeCalc(lvl)}while(qs.some(x=>x.key===q.key)&&++t<50);qs.push(q)}
+ S={mode:"calc",lvl,qs,i:0,score:0,tries:0,input:"",busy:false,help:0,helped:0};numsEl().hidden=false;nextCalc();
 }
 async function nextCalc(){
  const s=hush();
@@ -284,26 +301,22 @@ async function nextCalc(){
   await say(`Tu as ${sc} bonne${sc>1?"s":""} réponse${sc>1?"s":""} sur dix`+(hp?`, dont ${hp} avec de l'aide.`:"."));
   if(s===seq&&sc>=8)await say("Bravo !");return}
  const q=S.qs[S.i];S.input="";S.tries=0;S.help=0;S.busy=false;calcDisp();
- setInfo(`Calcul ${S.i+1}/10 — tape le résultat puis ENTRÉE`,`Score ${S.score}`);
- await say(`Combien font ${q.a} ${opWord(q)} ${q.b} ?`);
+ setInfo(`Calcul ${S.i+1}/10 · ${CALC_LEVELS[S.lvl]} — tape le résultat puis ENTRÉE`,`Score ${S.score}`);
+ await say(q.ask);
 }
 async function checkCalc(){
  if(!S.input||S.busy)return;const q=S.qs[S.i],s=hush();S.busy=true;
- if(+S.input===q.r){S.score++;if(S.help)S.helped++;show(`${q.a}${q.op}${q.b}=${q.r}`);beep(988,.08);beep(1319,.12,.05,.09);setInfo(`Calcul ${S.i+1}/10`,`Score ${S.score}`);
-  await say(["Correct !","C'est exact !","Très bien !"][Math.random()*3|0]+` ${q.a} ${opWord(q)} ${q.b} égale ${q.r}.`);if(s!==seq)return;S.i++;return nextCalc()}
+ if(+S.input===q.ans){S.score++;if(S.help)S.helped++;show(q.show(q.ans));beep(988,.08);beep(1319,.12,.05,.09);setInfo(`Calcul ${S.i+1}/10`,`Score ${S.score}`);
+  await say(["Correct !","C'est exact !","Très bien !"][Math.random()*3|0]+" "+q.full+".");if(s!==seq)return;S.i++;return nextCalc()}
  beep(196,.25,.06);
- if(S.tries===0){S.tries=1;show("INEXACT");await say(`Ce n'est pas ${S.input}. Essaie encore une fois. Combien font ${q.a} ${opWord(q)} ${q.b} ?`);
+ if(S.tries===0){S.tries=1;show("INEXACT");await say(`Ce n'est pas ${S.input}. Essaie encore une fois. ${q.ask}`);
   if(s!==seq)return;S.input="";S.busy=false;calcDisp();return}
- show(`${q.a}${q.op}${q.b}=${q.r}`);await say(`C'est inexact. ${q.a} ${opWord(q)} ${q.b} égale ${q.r}.`);
+ show(q.show(q.ans));await say(`C'est inexact. ${q.full}.`);
  if(s!==seq)return;await wait(900);if(s!==seq)return;S.i++;nextCalc();
 }
-/* AIDE en calcul : on compte avec l'enfant à partir du premier nombre */
 async function calcHelp(){
- if(S.busy)return;const q=S.qs[S.i];hush();S.help=1;
- const steps=[];for(let k=1;k<=q.b;k++)steps.push(q.op==="+"?q.a+k:q.a-k);
- const start=q.op==="+"?`Pars de ${q.a} et avance de ${q.b}`:`Pars de ${q.a} et recule de ${q.b}`;
- setInfo(`${start} : ${steps.join(", ")}`,`Score ${S.score}`);
- await say(`${start}. Compte avec tes doigts : ${steps.join(", ")}.`);
+ if(S.busy)return;const q=S.qs[S.i];hush();S.help=1;const hp=q.help();
+ setInfo(hp.txt,`Score ${S.score}`);await say(hp.say);
 }
 async function help(){
  if(S.mode==="calc")return calcHelp();
@@ -417,7 +430,8 @@ async function guess(l){
 async function letter(l){
  beep(1200,.02,.03);
  const isNum=/^[0-9]$/.test(l);
- if(S.mode==="calc"){if(!isNum||S.busy||S.input.length>=2)return;S.input+=l;calcDisp();hush();await say(l);return}
+ if(S.mode==="calclevel"){if("1234".includes(l))startCalc(+l);else{hush();await say("Choisis 1, 2, 3 ou 4.")}return}
+ if(S.mode==="calc"){if(!isNum||S.busy||S.input.length>=3)return;S.input+=l;calcDisp();hush();await say(l);return}
  if(isNum)return;
  switch(S.mode){
   case "spell": if(S.busy||S.input.length>=(S.kind==="syll"?5:N))return;S.input+=l;disp();hush();await say(NAMES[l]);break;
@@ -439,7 +453,7 @@ function ctl(c){
   case "spell":case "sayit":return startCP(c);
   case "mystery":return startMystery();
   case "img":return startImg();
-  case "calc":return startCalc();
+  case "calc":return askCalcLevel();
   case "help":return help();
   case "letters":return startLetters();
   case "syll":return startSyll();
@@ -447,7 +461,8 @@ function ctl(c){
    if(S.mode==="spell")return say(isImg()?"Écris ce que tu vois. C'est "+named()+".":ask(S.words[S.i]));
    if(S.mode==="sayit")return say("Dis-le : "+S.words[S.i]);
    if(S.mode==="mystery")return say("Trouve le mot mystère.");
-   if(S.mode==="calc"&&!S.busy){const q=S.qs[S.i];return say(`Combien font ${q.a} ${opWord(q)} ${q.b} ?`)}
+   if(S.mode==="calc"&&!S.busy)return say(S.qs[S.i].ask);
+   if(S.mode==="calclevel")return askCalcLevel();
    if(S.mode==="letters"&&!S.busy)return say("Trouve la lettre : "+NAMES[S.list[S.i]]);
    return say("Choisis un jeu.");
   case "del":if(S.mode==="spell"&&!S.busy){S.input=S.input.slice(0,-1);disp()}if(S.mode==="calc"&&!S.busy){S.input=S.input.slice(0,-1);calcDisp()}return;

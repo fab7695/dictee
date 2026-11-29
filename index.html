@@ -6,7 +6,7 @@
 <title>Ma Dictée Parlante</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c4261f">
-<meta name="app-version" content="1.9">
+<meta name="app-version" content="2.0">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -52,7 +52,7 @@ box-shadow:0 5px 0 var(--keyd),0 7px 8px rgba(0,0,0,.35);transition:transform .0
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 .k.cmd.help{background:#8fd8ff;color:#0b3a55;box-shadow:0 5px 0 #3a8bb8,0 7px 8px rgba(0,0,0,.35)}
 .k.cmd.help.dim{opacity:.45}
-.cmds{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(6px,1vw,12px);margin-top:clamp(16px,2.4vw,26px)}
+.cmds{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:clamp(6px,1vw,12px);margin-top:clamp(16px,2.4vw,26px)}
 .k.cmd{background:var(--yel);color:#5a1a0c;font-size:clamp(13px,1.8vw,18px);font-weight:700;line-height:1.1;box-shadow:0 5px 0 #b8860b,0 7px 8px rgba(0,0,0,.35)}
 .k.cmd:active,.k.cmd.down{box-shadow:0 1px 0 #b8860b}
 .pwr{margin-inline-start:auto;display:flex;gap:clamp(10px,2vw,22px)}
@@ -78,8 +78,10 @@ box-shadow:0 5px 0 var(--keyd),0 7px 8px rgba(0,0,0,.35);transition:transform .0
 .mic:disabled:not(.live){background:#7c8a80;box-shadow:0 5px 0 #4d5750}
 .mic.live{background:#e23b2e;box-shadow:0 0 0 6px rgba(226,59,46,.35),0 5px 0 #8e100b;animation:pulse 1s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 14px rgba(226,59,46,.15),0 5px 0 #8e100b}}
+.nums{grid-template-columns:repeat(10,minmax(0,1fr))}.nums[hidden]{display:none}
+.k.num{background:#d8f0ff;color:#0b3a55;box-shadow:0 5px 0 #7fb3d1,0 7px 8px rgba(0,0,0,.35)}
 .note{max-width:980px;font-size:14px;opacity:.75;text-align:center;margin:18px 8px 0}
-@media(max-width:600px){.cmds{grid-template-columns:repeat(4,minmax(0,1fr))}.grille{display:none}.toy{border-radius:24px}.keys{gap:4px}.k{border-radius:9px}}
+@media(max-width:600px){.cmds{grid-template-columns:repeat(5,minmax(0,1fr))}.grille{display:none}.toy{border-radius:24px}.keys{gap:4px}.k{border-radius:9px}}
 @media(prefers-reduced-motion:reduce){.pic.show{animation:none}.cell.cur{animation:none}.k{transition:none}}
 </style>
 </head>
@@ -87,7 +89,7 @@ box-shadow:0 5px 0 var(--keyd),0 7px 8px rgba(0,0,0,.35);transition:transform .0
 <div class="toy">
   <div class="top">
     <div class="grille" aria-hidden="true"></div>
-    <div class="brand">Ma Dictée Parlante<small>Spécial CP · mots de 5 lettres maximum</small></div>
+    <div class="brand">Ma Dictée Parlante<small>Spécial CP · lettres, mots et calcul</small></div>
     <div class="pwr">
       <div><button class="k round case" data-c="case" aria-label="Majuscules ou minuscules">ABC</button><span id="caseLab">MAJUSCULES</span></div>
       <div><button class="k round on" data-c="on" aria-label="Marche"></button><span>MARCHE</span></div>
@@ -100,6 +102,7 @@ box-shadow:0 5px 0 var(--keyd),0 7px 8px rgba(0,0,0,.35);transition:transform .0
     <div class="info"><span id="info">Appuie sur MARCHE</span><span id="stat"></span></div>
     <button id="mic" class="mic" type="button" hidden><b>🎤</b><span>Appuie et parle</span></button>
   </div>
+  <div id="nums" class="keys nums" hidden></div>
   <div id="keys" class="keys"></div>
   <div class="cmds">
     <button class="k cmd" data-c="letters">LETTRE</button>
@@ -108,6 +111,7 @@ box-shadow:0 5px 0 var(--keyd),0 7px 8px rgba(0,0,0,.35);transition:transform .0
     <button class="k cmd" data-c="img">IMAGE</button>
     <button class="k cmd" data-c="mystery">MOT<br>MYSTÈRE</button>
     <button class="k cmd" data-c="spell">ÉPELLE</button>
+    <button class="k cmd" data-c="calc">CALCUL</button>
     <button class="k cmd" data-c="repeat">RÉPÈTE</button>
     <button class="k cmd help" data-c="help">AIDE</button>
   </div>
@@ -127,6 +131,7 @@ const $=id=>document.getElementById(id);
 const vfd=$("vfd"), info=$("info"), stat=$("stat");
 vfd.innerHTML=Array.from({length:N},()=>'<div class="cell"></div>').join("");
 const cells=[...vfd.children];
+$("nums").innerHTML="1234567890".split("").map(n=>`<button class="k num" data-l="${n}">${n}</button>`).join("");
 $("keys").innerHTML=LETTERS.map(l=>`<button class="k${"ÉÈÊÀÇ".includes(l)?" acc":""}" data-l="${l}">${l}</button>`).join("")
  +'<button class="k ctl span2" data-c="del">EFFACE</button><button class="k ctl span3" data-c="enter">ENTRÉE</button>';
 
@@ -218,13 +223,13 @@ const base=c=>c.normalize("NFD").replace(/[̀-ͯ]/g,"");
 
 /* ---- état ---- */
 let S={mode:"off"};
-const menu=(msg="Choisis un jeu")=>{S={mode:"menu"};document.getElementById("mic").hidden=true;setInfo(msg);setPic("")};
+const menu=(msg="Choisis un jeu")=>{S={mode:"menu"};document.getElementById("nums").hidden=true;document.getElementById("mic").hidden=true;setInfo(msg);setPic("")};
 
 function applyCase(){document.querySelectorAll("[data-l]").forEach(b=>b.textContent=lower?b.dataset.l.toLowerCase():b.dataset.l);
  const cb=document.querySelector('[data-c="case"]');cb.textContent=lower?"abc":"ABC";$("caseLab").textContent=lower?"minuscules":"MAJUSCULES"}
 applyCase();
 const onBtn=document.querySelector('[data-c="on"]');
-function powerOff(){if(S.mode==="off")return;hush();setPic("");S={mode:"off"};show("");vfd.classList.add("off");onBtn.classList.remove("lit");setInfo("Appuie sur MARCHE");beep(330,.15)}
+function powerOff(){if(S.mode==="off")return;hush();document.getElementById("nums").hidden=true;document.getElementById("mic").hidden=true;setPic("");S={mode:"off"};show("");vfd.classList.add("off");onBtn.classList.remove("lit");setInfo("Appuie sur MARCHE");beep(330,.15)}
 async function power(){
  if(S.mode!=="off")return;
  onBtn.classList.add("lit");pickVoice();
@@ -260,7 +265,48 @@ async function nextSpell(){
  await say(ask(S.words[S.i]));
 }
 /* AIDE (jeu image) : 1er appui = le mot est dit + nombre de lettres ; ensuite une lettre de plus à chaque appui */
+/* CALCUL (CP) : 5 calculs jusqu'à 10, puis 5 jusqu'à 20, additions et soustractions sans nombre négatif */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function makeCalc(big){
+ if(Math.random()<.5){let a,b;do{if(big){a=rnd(5,15);b=rnd(1,9)}else{a=rnd(1,9);b=rnd(1,9)}}while(big?(a+b<11||a+b>20):a+b>10);return{a,b,op:"+",r:a+b}}
+ let a,b;if(big){a=rnd(11,20);b=rnd(1,9)}else{a=rnd(2,10);b=rnd(1,a)}return{a,b,op:"-",r:a-b};
+}
+const opWord=q=>q.op==="+"?"plus":"moins";
+const numsEl=()=>document.getElementById("nums");
+const calcDisp=()=>{const q=S.qs[S.i];show(`${q.a}${q.op}${q.b}=`+S.input,true)};
+function startCalc(){hush();setPic("");
+ const qs=[];for(let k=0;k<10;k++){let q;do{q=makeCalc(k>=5)}while(qs.some(x=>x.a===q.a&&x.b===q.b&&x.op===q.op));qs.push(q)}
+ S={mode:"calc",qs,i:0,score:0,tries:0,input:"",busy:false,help:0,helped:0};numsEl().hidden=false;nextCalc();
+}
+async function nextCalc(){
+ const s=hush();
+ if(S.i>=S.qs.length){const sc=S.score,hp=S.helped;numsEl().hidden=true;show(`${sc} SUR 10`);menu("Partie finie — choisis un jeu");
+  await say(`Tu as ${sc} bonne${sc>1?"s":""} réponse${sc>1?"s":""} sur dix`+(hp?`, dont ${hp} avec de l'aide.`:"."));
+  if(s===seq&&sc>=8)await say("Bravo !");return}
+ const q=S.qs[S.i];S.input="";S.tries=0;S.help=0;S.busy=false;calcDisp();
+ setInfo(`Calcul ${S.i+1}/10 — tape le résultat puis ENTRÉE`,`Score ${S.score}`);
+ await say(`Combien font ${q.a} ${opWord(q)} ${q.b} ?`);
+}
+async function checkCalc(){
+ if(!S.input||S.busy)return;const q=S.qs[S.i],s=hush();S.busy=true;
+ if(+S.input===q.r){S.score++;if(S.help)S.helped++;show(`${q.a}${q.op}${q.b}=${q.r}`);beep(988,.08);beep(1319,.12,.05,.09);setInfo(`Calcul ${S.i+1}/10`,`Score ${S.score}`);
+  await say(["Correct !","C'est exact !","Très bien !"][Math.random()*3|0]+` ${q.a} ${opWord(q)} ${q.b} égale ${q.r}.`);if(s!==seq)return;S.i++;return nextCalc()}
+ beep(196,.25,.06);
+ if(S.tries===0){S.tries=1;show("INEXACT");await say(`Ce n'est pas ${S.input}. Essaie encore une fois. Combien font ${q.a} ${opWord(q)} ${q.b} ?`);
+  if(s!==seq)return;S.input="";S.busy=false;calcDisp();return}
+ show(`${q.a}${q.op}${q.b}=${q.r}`);await say(`C'est inexact. ${q.a} ${opWord(q)} ${q.b} égale ${q.r}.`);
+ if(s!==seq)return;await wait(900);if(s!==seq)return;S.i++;nextCalc();
+}
+/* AIDE en calcul : on compte avec l'enfant à partir du premier nombre */
+async function calcHelp(){
+ if(S.busy)return;const q=S.qs[S.i];hush();S.help=1;
+ const steps=[];for(let k=1;k<=q.b;k++)steps.push(q.op==="+"?q.a+k:q.a-k);
+ const start=q.op==="+"?`Pars de ${q.a} et avance de ${q.b}`:`Pars de ${q.a} et recule de ${q.b}`;
+ setInfo(`${start} : ${steps.join(", ")}`,`Score ${S.score}`);
+ await say(`${start}. Compte avec tes doigts : ${steps.join(", ")}.`);
+}
 async function help(){
+ if(S.mode==="calc")return calcHelp();
  if(S.mode!=="spell"||S.kind==="syll"){hush();return say("Il n'y a pas d'aide dans ce jeu.")}
  if(S.busy)return;const W=S.words[S.i].toUpperCase();hush();
  if(!S.help){S.help=1;setInfo(lab(),`${W.length} lettres · Score ${S.score}`);return say((isImg()?`C'est ${named()}.`:`Le mot est : ${S.words[S.i]}.`)+` Il y a ${W.length} lettres.`)}
@@ -370,6 +416,9 @@ async function guess(l){
 /* ---- entrées ---- */
 async function letter(l){
  beep(1200,.02,.03);
+ const isNum=/^[0-9]$/.test(l);
+ if(S.mode==="calc"){if(!isNum||S.busy||S.input.length>=2)return;S.input+=l;calcDisp();hush();await say(l);return}
+ if(isNum)return;
  switch(S.mode){
   case "spell": if(S.busy||S.input.length>=(S.kind==="syll"?5:N))return;S.input+=l;disp();hush();await say(NAMES[l]);break;
   case "mystery": guess(l);break;
@@ -378,7 +427,7 @@ async function letter(l){
  }
 }
 function ctl(c){
- if(!["repeat","del","enter","help","case"].includes(c))document.getElementById("mic").hidden=true;
+ if(!["repeat","del","enter","help","case"].includes(c)){document.getElementById("mic").hidden=true;document.getElementById("nums").hidden=true}
  log("bouton "+c+" (mode "+S.mode+")");
  if(c==="case"){lower=!lower;try{localStorage.setItem("dp-case",lower?"min":"maj")}catch(e){}applyCase();
   cells.forEach(x=>x.textContent=lower?x.textContent.toLowerCase():x.textContent.toUpperCase());beep(900,.03,.04);return}
@@ -390,6 +439,7 @@ function ctl(c){
   case "spell":case "sayit":return startCP(c);
   case "mystery":return startMystery();
   case "img":return startImg();
+  case "calc":return startCalc();
   case "help":return help();
   case "letters":return startLetters();
   case "syll":return startSyll();
@@ -397,10 +447,11 @@ function ctl(c){
    if(S.mode==="spell")return say(isImg()?"Écris ce que tu vois. C'est "+named()+".":ask(S.words[S.i]));
    if(S.mode==="sayit")return say("Dis-le : "+S.words[S.i]);
    if(S.mode==="mystery")return say("Trouve le mot mystère.");
+   if(S.mode==="calc"&&!S.busy){const q=S.qs[S.i];return say(`Combien font ${q.a} ${opWord(q)} ${q.b} ?`)}
    if(S.mode==="letters"&&!S.busy)return say("Trouve la lettre : "+NAMES[S.list[S.i]]);
    return say("Choisis un jeu.");
-  case "del":if(S.mode==="spell"&&!S.busy){S.input=S.input.slice(0,-1);disp()}return;
-  case "enter":if(S.mode==="spell")return checkSpell();if(S.mode==="sayit"){S.i++;return nextSay()}return;
+  case "del":if(S.mode==="spell"&&!S.busy){S.input=S.input.slice(0,-1);disp()}if(S.mode==="calc"&&!S.busy){S.input=S.input.slice(0,-1);calcDisp()}return;
+  case "enter":if(S.mode==="spell")return checkSpell();if(S.mode==="calc")return checkCalc();if(S.mode==="sayit"){S.i++;return nextSay()}return;
  }
 }
 function press(el){if(!el)return;el.classList.add("down");setTimeout(()=>el.classList.remove("down"),110);

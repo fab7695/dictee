@@ -1,4 +1,4 @@
-# L'école magique
+# École magique
 
 Jeux parlants pour enfant de CP (lettres, syllabes, mots, calcul), inspirés de la Dictée Magique (Speak & Spell).
 

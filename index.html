@@ -6,7 +6,7 @@
 <title>École magique</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c4261f">
-<meta name="app-version" content="2.2">
+<meta name="app-version" content="2.3">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,6 +45,8 @@ box-shadow:0 5px 0 var(--keyd),0 7px 8px rgba(0,0,0,.35);transition:transform .0
 .k.acc{background:#ffe6b8}
 .k.ctl{background:#3b2b26;color:#f5ead0;font-size:clamp(14px,2vw,20px);box-shadow:0 5px 0 #1d1412,0 7px 8px rgba(0,0,0,.35)}
 .k.ctl:active,.k.ctl.down{box-shadow:0 1px 0 #1d1412}
+.k.ctl.ok{background:#2fbf55;color:#fff;box-shadow:0 5px 0 #1b7d36,0 7px 8px rgba(0,0,0,.35)}
+.k.ctl.ok:active,.k.ctl.ok.down{box-shadow:0 1px 0 #1b7d36}
 .span2{grid-column:span 2}.span3{grid-column:span 3}
 .k.hint{outline:4px solid var(--vfd);outline-offset:2px;box-shadow:0 0 18px var(--vfd),0 5px 0 var(--keyd)}
 .pic{display:none;margin-bottom:clamp(8px,1.4vw,14px);height:clamp(110px,20vw,190px);border-radius:10px;background:radial-gradient(circle at 50% 40%,#fff8e6,#f1dfb6);place-items:center;font-size:clamp(76px,14vw,140px);line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.5) inset}
@@ -52,7 +54,17 @@ box-shadow:0 5px 0 var(--keyd),0 7px 8px rgba(0,0,0,.35);transition:transform .0
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 .k.cmd.help{background:#8fd8ff;color:#0b3a55;box-shadow:0 5px 0 #3a8bb8,0 7px 8px rgba(0,0,0,.35)}
 .k.cmd.help.dim{opacity:.45}
-.cmds{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:clamp(6px,1vw,12px);margin-top:clamp(16px,2.4vw,26px)}
+.cmds{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(6px,1vw,12px);margin-top:clamp(16px,2.4vw,26px)}
+.k.cmd.pic{font-size:clamp(26px,4vw,40px);line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.k.cmd.pic small{font-size:clamp(9px,1.2vw,12px);font-weight:700}
+.k.cmd.num123{font-size:clamp(22px,3.4vw,32px);font-weight:700;letter-spacing:.04em}
+.quiz{margin-top:10px}.quiz[hidden]{display:none}
+#qtext{margin:0 0 8px;color:#fff;font-size:clamp(17px,2.4vw,22px);font-weight:600;text-align:center;text-wrap:balance}
+#qch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.qc{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 12px;border:0;border-radius:12px;background:var(--key);color:#3a2a20;font:600 clamp(15px,2.2vw,20px) Fredoka,sans-serif;text-align:start;box-shadow:0 4px 0 var(--keyd);cursor:pointer}
+.qc b{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff}
+.qc.out{opacity:.3;text-decoration:line-through}.qc.good{background:#2fbf55;color:#fff;box-shadow:0 4px 0 #1b7d36}
+@media(max-width:600px){#qch{grid-template-columns:minmax(0,1fr)}}
 .k.cmd{background:var(--yel);color:#5a1a0c;font-size:clamp(13px,1.8vw,18px);font-weight:700;line-height:1.1;box-shadow:0 5px 0 #b8860b,0 7px 8px rgba(0,0,0,.35)}
 .k.cmd:active,.k.cmd.down{box-shadow:0 1px 0 #b8860b}
 .pwr{margin-inline-start:auto;display:flex;gap:clamp(10px,2vw,22px)}
@@ -81,7 +93,7 @@ box-shadow:0 5px 0 var(--keyd),0 7px 8px rgba(0,0,0,.35);transition:transform .0
 .nums{grid-template-columns:repeat(10,minmax(0,1fr))}.nums[hidden]{display:none}
 .k.num{background:#d8f0ff;color:#0b3a55;box-shadow:0 5px 0 #7fb3d1,0 7px 8px rgba(0,0,0,.35)}
 .note{max-width:980px;font-size:14px;opacity:.75;text-align:center;margin:18px 8px 0}
-@media(max-width:600px){.cmds{grid-template-columns:repeat(5,minmax(0,1fr))}.grille{display:none}.toy{border-radius:24px}.keys{gap:4px}.k{border-radius:9px}}
+@media(max-width:600px){.cmds{grid-template-columns:repeat(4,minmax(0,1fr))}.grille{display:none}.toy{border-radius:24px}.keys{gap:4px}.k{border-radius:9px}}
 @media(prefers-reduced-motion:reduce){.pic.show{animation:none}.cell.cur{animation:none}.k{transition:none}}
 </style>
 </head>
@@ -89,7 +101,7 @@ box-shadow:0 5px 0 var(--keyd),0 7px 8px rgba(0,0,0,.35);transition:transform .0
 <div class="toy">
   <div class="top">
     <div class="grille" aria-hidden="true"></div>
-    <div class="brand">École magique<small>Spécial CP · lettres, mots et calcul</small></div>
+    <div class="brand">École magique<small>Spécial CP · lettres, mots, calcul et monde</small></div>
     <div class="pwr">
       <div><button class="k round case" data-c="case" aria-label="Majuscules ou minuscules">ABC</button><span id="caseLab">MAJUSCULES</span></div>
       <div><button class="k round on" data-c="on" aria-label="Marche"></button><span>MARCHE</span></div>
@@ -100,6 +112,7 @@ box-shadow:0 5px 0 var(--keyd),0 7px 8px rgba(0,0,0,.35);transition:transform .0
     <div id="pic" class="pic" aria-live="polite"></div>
     <div id="vfd" class="vfd off" aria-live="polite"></div>
     <div class="info"><span id="info">Appuie sur MARCHE</span><span id="stat"></span></div>
+    <div id="quiz" class="quiz" hidden><p id="qtext"></p><div id="qch"></div></div>
     <button id="mic" class="mic" type="button" hidden><b>🎤</b><span>Appuie et parle</span></button>
   </div>
   <div id="nums" class="keys nums" hidden></div>
@@ -108,10 +121,12 @@ box-shadow:0 5px 0 var(--keyd),0 7px 8px rgba(0,0,0,.35);transition:transform .0
     <button class="k cmd" data-c="letters">LETTRE</button>
     <button class="k cmd" data-c="syll">SYLLABE</button>
     <button class="k cmd" data-c="sayit">DIS-LE</button>
-    <button class="k cmd" data-c="img">IMAGE</button>
+    <button class="k cmd pic" data-c="img" aria-label="Image">🖼️</button>
+    <button class="k cmd pic" data-c="flag" aria-label="Drapeaux">🚩<small>DRAPEAUX</small></button>
     <button class="k cmd" data-c="mystery">MOT<br>MYSTÈRE</button>
     <button class="k cmd" data-c="spell">ÉPELLE</button>
-    <button class="k cmd" data-c="calc">CALCUL</button>
+    <button class="k cmd num123" data-c="calc" aria-label="Calcul">123</button>
+    <button class="k cmd pic" data-c="geo" aria-label="Le monde">🌍<small>MONDE</small></button>
     <button class="k cmd" data-c="repeat">RÉPÈTE</button>
     <button class="k cmd help" data-c="help">AIDE</button>
   </div>
@@ -133,7 +148,7 @@ vfd.innerHTML=Array.from({length:N},()=>'<div class="cell"></div>').join("");
 const cells=[...vfd.children];
 $("nums").innerHTML="1234567890".split("").map(n=>`<button class="k num" data-l="${n}">${n}</button>`).join("");
 $("keys").innerHTML=LETTERS.map(l=>`<button class="k${"ÉÈÊÀÇ".includes(l)?" acc":""}" data-l="${l}">${l}</button>`).join("")
- +'<button class="k ctl span2" data-c="del">EFFACE</button><button class="k ctl span3" data-c="enter">ENTRÉE</button>';
+ +'<button class="k ctl span2" data-c="del">⌫ EFFACE</button><button class="k ctl ok span3" data-c="enter">ENTRÉE ✓</button>';
 
 /* ---- son ---- */
 let ac=null, voice=null;
@@ -223,13 +238,13 @@ const base=c=>c.normalize("NFD").replace(/[̀-ͯ]/g,"");
 
 /* ---- état ---- */
 let S={mode:"off"};
-const menu=(msg="Choisis un jeu")=>{S={mode:"menu"};document.getElementById("nums").hidden=true;document.getElementById("mic").hidden=true;setInfo(msg);setPic("")};
+const menu=(msg="Choisis un jeu")=>{S={mode:"menu"};document.getElementById("quiz").hidden=true;document.getElementById("nums").hidden=true;document.getElementById("mic").hidden=true;setInfo(msg);setPic("")};
 
 function applyCase(){document.querySelectorAll("[data-l]").forEach(b=>b.textContent=lower?b.dataset.l.toLowerCase():b.dataset.l);
  const cb=document.querySelector('[data-c="case"]');cb.textContent=lower?"abc":"ABC";$("caseLab").textContent=lower?"minuscules":"MAJUSCULES"}
 applyCase();
 const onBtn=document.querySelector('[data-c="on"]');
-function powerOff(){if(S.mode==="off")return;hush();document.getElementById("nums").hidden=true;document.getElementById("mic").hidden=true;setPic("");S={mode:"off"};show("");vfd.classList.add("off");onBtn.classList.remove("lit");setInfo("Appuie sur MARCHE");beep(330,.15)}
+function powerOff(){if(S.mode==="off")return;hush();document.getElementById("quiz").hidden=true;document.getElementById("nums").hidden=true;document.getElementById("mic").hidden=true;setPic("");S={mode:"off"};show("");vfd.classList.add("off");onBtn.classList.remove("lit");setInfo("Appuie sur MARCHE");beep(330,.15)}
 async function power(){
  if(S.mode!=="off")return;
  onBtn.classList.add("lit");pickVoice();
@@ -318,7 +333,91 @@ async function calcHelp(){
  if(S.busy)return;const q=S.qs[S.i];hush();S.help=1;const hp=q.help();
  setInfo(hp.txt,`Score ${S.score}`);await say(hp.say);
 }
+/* QUIZ : DRAPEAUX et MONDE — 3 réponses au choix, lues par la voix (pour les enfants qui ne lisent pas encore) */
+const flagOf=cc=>String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0)));
+/* code, nom, « le drapeau de… », famille de drapeaux qui se ressemblent */
+const FLAGS=[["FR","France","de la France","t1"],["RU","Russie","de la Russie","t1"],["NL","Pays-Bas","des Pays-Bas","t1"],
+ ["BE","Belgique","de la Belgique","t2"],["DE","Allemagne","de l'Allemagne","t2"],
+ ["IT","Italie","de l'Italie","t3"],["IE","Irlande","de l'Irlande","t3"],["MX","Mexique","du Mexique","t3"],["CI","Côte d'Ivoire","de la Côte d'Ivoire","t3"],
+ ["SN","Sénégal","du Sénégal","t4"],["CM","Cameroun","du Cameroun","t4"],
+ ["SE","Suède","de la Suède","n"],["NO","Norvège","de la Norvège","n"],["DK","Danemark","du Danemark","n"],["FI","Finlande","de la Finlande","n"],
+ ["JP","Japon","du Japon","r"],["CH","Suisse","de la Suisse","r"],["TR","Turquie","de la Turquie","r"],["CA","Canada","du Canada","r"],
+ ["US","États-Unis","des États-Unis","s"],["GB","Royaume-Uni","du Royaume-Uni","s"],["AU","Australie","de l'Australie","s"],
+ ["ES","Espagne","de l'Espagne",""],["PT","Portugal","du Portugal",""],["CN","Chine","de la Chine",""],["BR","Brésil","du Brésil",""],
+ ["AR","Argentine","de l'Argentine",""],["GR","Grèce","de la Grèce",""],["MA","Maroc","du Maroc",""],["DZ","Algérie","de l'Algérie",""],
+ ["TN","Tunisie","de la Tunisie",""],["EG","Égypte","de l'Égypte",""],["IN","Inde","de l'Inde",""],["KR","Corée du Sud","de la Corée du Sud",""],
+ ["ZA","Afrique du Sud","de l'Afrique du Sud",""]];
+/* question, bonne réponse, 2 mauvaises, pictogramme */
+const GEO=[
+ ["Quel est le plus grand océan du monde ?","l'océan Pacifique",["l'océan Atlantique","l'océan Indien"],"🌊"],
+ ["Quel océan longe la côte ouest de la France ?","l'océan Atlantique",["l'océan Pacifique","l'océan Arctique"],"🌊"],
+ ["Quel océan se trouve tout au nord, près du pôle Nord ?","l'océan Arctique",["l'océan Austral","l'océan Indien"],"🧊"],
+ ["Quel océan entoure l'Antarctique, tout au sud ?","l'océan Austral",["l'océan Arctique","l'océan Atlantique"],"🐧"],
+ ["Quel océan se trouve entre l'Afrique, l'Inde et l'Australie ?","l'océan Indien",["l'océan Pacifique","l'océan Atlantique"],"🌊"],
+ ["Combien y a-t-il d'océans sur la Terre ?","5",["3","10"],"🌍"],
+ ["Quel océan faut-il traverser en bateau pour aller de la France aux États-Unis ?","l'océan Atlantique",["l'océan Indien","l'océan Arctique"],"⛵"],
+ ["Quelle mer se trouve au sud de la France ?","la mer Méditerranée",["la mer Rouge","la mer Noire"],"🏖️"],
+ ["Quelle mer sépare la France de l'Angleterre ?","la Manche",["la mer du Nord","la mer Méditerranée"],"⛴️"],
+ ["Dans quelle mer se trouve l'île de Corse ?","la mer Méditerranée",["la Manche","la mer Baltique"],"🏝️"],
+ ["Quelle mer se trouve entre l'Égypte et l'Arabie saoudite ?","la mer Rouge",["la mer Noire","la mer du Nord"],"🐪"],
+ ["Quelle mer baigne les plages de Dunkerque, tout au nord de la France ?","la mer du Nord",["la mer Méditerranée","la mer Rouge"],"🌬️"],
+ ["Quelle mer borde la Turquie et l'Ukraine ?","la mer Noire",["la mer Rouge","la mer Baltique"],"🌊"],
+ ["Dans quel pays se trouve la tour Eiffel ?","la France",["l'Italie","l'Espagne"],"🗼"],
+ ["Quel est le plus grand pays du monde ?","la Russie",["la Chine","la France"],"🌍"],
+ ["Dans quel pays vivent les kangourous ?","l'Australie",["le Brésil","le Canada"],"🦘"],
+ ["Dans quel pays se trouvent les grandes pyramides de Gizeh ?","l'Égypte",["le Mexique","l'Inde"],"🐫"],
+ ["Quel pays a une feuille d'érable sur son drapeau ?","le Canada",["la Suisse","le Japon"],"🍁"],
+ ["Dans quel pays est née la pizza ?","l'Italie",["la Chine","l'Allemagne"],"🍕"],
+ ["Quel pays voisin de la France a pour capitale Bruxelles ?","la Belgique",["la Suisse","l'Espagne"],"🍟"],
+ ["Dans quel pays se trouve la statue de la Liberté ?","les États-Unis",["le Royaume-Uni","le Canada"],"🗽"],
+ ["Dans quel pays vivent les pandas géants dans la nature ?","la Chine",["le Japon","l'Inde"],"🐼"],
+ ["Quel pays a la forme d'une botte ?","l'Italie",["l'Espagne","le Portugal"],"👢"],
+ ["Quel pays se trouve juste au sud de la France, de l'autre côté des Pyrénées ?","l'Espagne",["l'Italie","l'Allemagne"],"⛰️"],
+ ["Dans quel pays parle-t-on japonais ?","le Japon",["la Chine","la Corée du Sud"],"🗾"],
+ ["Sur quel continent se trouve la France ?","l'Europe",["l'Afrique","l'Asie"],"🌍"],
+ ["Sur quel continent se trouve le Sénégal ?","l'Afrique",["l'Europe","l'Amérique"],"🌍"],
+ ["Quelle ville est la capitale de la France ?","Paris",["Lyon","Marseille"],"🏙️"],
+ ["Quel pays est une grande île au nord de la France, avec Londres pour capitale ?","le Royaume-Uni",["l'Irlande","la Norvège"],"💂"]];
+const qEl=()=>document.getElementById("quiz");
+function makeFlagQ(f){
+ let pool=FLAGS.filter(x=>x!==f&&f[3]&&x[3]===f[3]);pool=shuffle(pool).slice(0,2);
+ for(const x of shuffle(FLAGS))if(pool.length<2&&x!==f&&!pool.includes(x))pool.push(x);
+ const ch=shuffle([f,...pool]);return{pic:flagOf(f[0]),q:"À quel pays est ce drapeau ?",choices:ch.map(x=>x[1]),ans:ch.indexOf(f),full:`C'est le drapeau ${f[2]}.`};
+}
+function makeGeoQ(g){const ch=shuffle([g[1],...g[2]]);return{pic:g[3],q:g[0],choices:ch,ans:ch.indexOf(g[1]),full:`La bonne réponse est : ${g[1]}.`}}
+function startQuiz(kind){hush();
+ const qs=kind==="flag"?shuffle(FLAGS).slice(0,10).map(makeFlagQ):shuffle(GEO).slice(0,10).map(makeGeoQ);
+ S={mode:"quiz",kind,qs,i:0,score:0,tries:0,help:0,helped:0,busy:false,out:new Set()};qEl().hidden=false;nextQuiz();
+}
+function drawQuiz(){const q=S.qs[S.i];document.getElementById("qtext").textContent=q.q;
+ document.getElementById("qch").innerHTML=q.choices.map((c,k)=>`<button type="button" class="qc${S.out.has(k)?" out":""}${S.reveal===k?" good":""}" data-q="${k}" ${S.out.has(k)?"disabled":""}><b>${k+1}</b>${c}</button>`).join("")}
+const readChoices=q=>q.choices.map((c,k)=>`${k+1} : ${c}.`).filter((_,k)=>!S.out.has(k)).join(" ");
+async function nextQuiz(){
+ const s=hush();
+ if(S.i>=S.qs.length){const sc=S.score,hp=S.helped;qEl().hidden=true;show(`${sc} SUR 10`);menu("Partie finie — choisis un jeu");
+  await say(`Tu as ${sc} bonne${sc>1?"s":""} réponse${sc>1?"s":""} sur dix`+(hp?`, dont ${hp} avec de l'aide.`:"."));if(s===seq&&sc>=8)await say("Bravo !");return}
+ const q=S.qs[S.i];S.tries=0;S.help=0;S.busy=false;S.out=new Set();S.reveal=-1;
+ setPic(q.pic);show(`${S.i+1}/10`);qEl().hidden=false;drawQuiz();
+ setInfo(`${S.kind==="flag"?"Drapeau":"Question"} ${S.i+1}/10 — touche la bonne réponse`,`Score ${S.score}`);
+ await say(`${q.q} ${readChoices(q)}`);
+}
+async function pickQuiz(k){
+ if(S.mode!=="quiz"||S.busy||S.out.has(k))return;const q=S.qs[S.i],s=hush();S.busy=true;
+ if(k===q.ans){S.score++;if(S.help)S.helped++;S.reveal=k;drawQuiz();show("CORRECT");beep(988,.08);beep(1319,.12,.05,.09);setInfo(`${S.i+1}/10`,`Score ${S.score}`);
+  await say(["Correct !","Bravo !","Très bien !"][Math.random()*3|0]+" "+q.full);if(s!==seq)return;await wait(300);S.i++;return nextQuiz()}
+ beep(196,.25,.06);S.out.add(k);drawQuiz();
+ if(S.tries===0){S.tries=1;show("INEXACT");await say(`Non, ce n'est pas ${q.choices[k]}. Essaie encore une fois. ${readChoices(q)}`);if(s!==seq)return;S.busy=false;show(`${S.i+1}/10`);return}
+ S.reveal=q.ans;drawQuiz();show("INEXACT");await say(`C'est inexact. ${q.full}`);if(s!==seq)return;await wait(900);if(s!==seq)return;S.i++;nextQuiz();
+}
+/* AIDE en quiz : retire une mauvaise réponse */
+async function quizHelp(){
+ if(S.busy)return;const q=S.qs[S.i];const wrong=q.choices.map((_,k)=>k).filter(k=>k!==q.ans&&!S.out.has(k));
+ hush();if(wrong.length<2)return say("Il ne reste que deux réponses : "+readChoices(q));
+ const k=wrong[Math.random()*wrong.length|0];S.out.add(k);S.help=1;drawQuiz();
+ await say(`J'enlève ${q.choices[k]}. Il reste : ${readChoices(q)}`);
+}
 async function help(){
+ if(S.mode==="quiz")return quizHelp();
  if(S.mode==="calc")return calcHelp();
  if(S.mode!=="spell"||S.kind==="syll"){hush();return say("Il n'y a pas d'aide dans ce jeu.")}
  if(S.busy)return;const W=S.words[S.i].toUpperCase();hush();
@@ -430,6 +529,7 @@ async function guess(l){
 async function letter(l){
  beep(1200,.02,.03);
  const isNum=/^[0-9]$/.test(l);
+ if(S.mode==="quiz"){if("123".includes(l))pickQuiz(+l-1);return}
  if(S.mode==="calclevel"){if("1234".includes(l))startCalc(+l);else{hush();await say("Choisis 1, 2, 3 ou 4.")}return}
  if(S.mode==="calc"){if(!isNum||S.busy||S.input.length>=3)return;S.input+=l;calcDisp();hush();await say(l);return}
  if(isNum)return;
@@ -441,7 +541,7 @@ async function letter(l){
  }
 }
 function ctl(c){
- if(!["repeat","del","enter","help","case"].includes(c)){document.getElementById("mic").hidden=true;document.getElementById("nums").hidden=true}
+ if(!["repeat","del","enter","help","case"].includes(c)){document.getElementById("mic").hidden=true;document.getElementById("nums").hidden=true;document.getElementById("quiz").hidden=true}
  log("bouton "+c+" (mode "+S.mode+")");
  if(c==="case"){lower=!lower;try{localStorage.setItem("dp-case",lower?"min":"maj")}catch(e){}applyCase();
   cells.forEach(x=>x.textContent=lower?x.textContent.toLowerCase():x.textContent.toUpperCase());beep(900,.03,.04);return}
@@ -454,6 +554,7 @@ function ctl(c){
   case "mystery":return startMystery();
   case "img":return startImg();
   case "calc":return askCalcLevel();
+  case "flag":case "geo":return startQuiz(c);
   case "help":return help();
   case "letters":return startLetters();
   case "syll":return startSyll();
@@ -462,6 +563,7 @@ function ctl(c){
    if(S.mode==="sayit")return say("Dis-le : "+S.words[S.i]);
    if(S.mode==="mystery")return say("Trouve le mot mystère.");
    if(S.mode==="calc"&&!S.busy)return say(S.qs[S.i].ask);
+   if(S.mode==="quiz"&&!S.busy){const q=S.qs[S.i];return say(`${q.q} ${readChoices(q)}`)}
    if(S.mode==="calclevel")return askCalcLevel();
    if(S.mode==="letters"&&!S.busy)return say("Trouve la lettre : "+NAMES[S.list[S.i]]);
    return say("Choisis un jeu.");
@@ -475,6 +577,7 @@ document.addEventListener("pointerdown",e=>{const b=e.target.closest("button.k")
 /* MARCHE au "click" : iPad n'autorise la voix qu'après un vrai tap */
 onBtn.addEventListener("click",e=>press(e.currentTarget));
 document.getElementById("mic").addEventListener("click",()=>hear());
+document.getElementById("qch").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(b)pickQuiz(+b.dataset.q)});
 document.addEventListener("keydown",e=>{if(e.repeat||e.metaKey||e.ctrlKey)return;let k=e.key;
  if(k==="Enter")k="enter";else if(k==="Backspace")k="del";else k=k.toUpperCase();
  const el=document.querySelector(`[data-l="${k}"],[data-c="${k}"]`);if(el){e.preventDefault();press(el)}});

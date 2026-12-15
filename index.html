@@ -6,7 +6,7 @@
 <title>École magique</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c4261f">
-<meta name="app-version" content="2.3">
+<meta name="app-version" content="2.4">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -154,8 +154,11 @@ $("keys").innerHTML=LETTERS.map(l=>`<button class="k${"ÉÈÊÀÇ".includes(l)?"
 let ac=null, voice=null;
 const LOG=[];let logView=null;
 /* On choisit une voix française installée sur la tablette (plus rapide qu'une voix "en ligne") */
-const pickVoice=()=>{const vs=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));
- voice=vs.find(v=>v.localService&&/^fr[-_]FR/i.test(v.lang))||vs.find(v=>v.localService)||vs.find(v=>/^fr[-_]FR/i.test(v.lang))||vs[0]||null;
+/* On choisit la voix française la plus naturelle installée sur la tablette :
+   d'abord les voix « améliorées / premium / naturelles », puis les voix locales fr-FR */
+const vScore=v=>(/premium|enhanced|améliorée|natural|neural|wavenet/i.test(v.name)?4:0)+(v.localService?2:0)+(/^fr[-_]FR/i.test(v.lang)?1:0)-(/compact|eloquence/i.test(v.name)?3:0);
+const pickVoice=()=>{const vs=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang)).sort((x,y)=>vScore(y)-vScore(x));
+ voice=vs[0]||null;
  if(typeof log==="function")log("voix choisie : "+(voice?voice.name+(voice.localService?" (sur la tablette)":" (en ligne)"):"aucune")+" — "+vs.length+" voix fr")};
 if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function beep(f,d=.05,vol=.05,t0=0){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;
@@ -176,7 +179,7 @@ let seq=0;
    Chaque phrase est surveillée : si elle n'a pas démarré au bout de 2,5 s, on remet la voix à zéro et on la redit. */
 function resetVoice(){try{SS.cancel()}catch(e){}try{SS.resume()}catch(e){}lastCut=Date.now()}
 function speakOnce(text,my){return new Promise(res=>{
- const u=new SpeechSynthesisUtterance(text);u.lang="fr-FR";if(voice)u.voice=voice;u.rate=.82;u.pitch=.5;
+ const u=new SpeechSynthesisUtterance(text);u.lang="fr-FR";if(voice)u.voice=voice;u.rate=.92;u.pitch=1;
  keep.add(u);let started=false,done=false;
  const fin=v=>{if(!done){done=true;keep.delete(u);res(v)}};
  u.onstart=()=>{started=true;log("voix > "+text)};
